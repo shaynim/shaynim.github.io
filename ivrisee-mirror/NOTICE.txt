@@ -1,0 +1,4 @@
+IvriSee live mirror
+
+Mouth measure: MediaPipe Tasks Vision 1.3.0 and the Face Landmarker model, by Google, Apache License 2.0 (see mp/LICENSE.txt).
+The camera image is processed on the phone only. Nothing is recorded or sent.
