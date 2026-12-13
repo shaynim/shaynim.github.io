@@ -3,7 +3,12 @@
 <head>
 <script>window.IVRI_MIRROR=1;document.documentElement.classList.add("mirrormode");try{const q=new URLSearchParams(location.search),l=q.get("lang"),w=q.get("w");if(l==="he"||l==="it")localStorage.setItem("ivrisee:lang",l);if(w)sessionStorage.setItem("ivrisee:mirw",w)}catch(e){}if(location.hash!=="#labbra")history.replaceState(null,"",location.pathname+location.search+"#labbra");addEventListener("load",()=>setTimeout(()=>{const e=document.getElementById("specchio");if(e)e.scrollIntoView({block:"start"})},400))</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="IvriSee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f4fd1">
 <title>IvriSee</title>
 <meta name="claude:search" content="IvriSee è un'app per imparare l'ebraico moderno e biblico in modo visivo, senza audio, con interfaccia in italiano. Ogni parola ha niqqud, traslitterazione, traduzione, un disegno, un esercizio di riconoscimento e uno di scrittura con tastiera ebraica sullo schermo. Include lezione del giorno, ripasso a intervalli, progressi salvati e un tutor Claude che corregge e spiega gli errori. Simile a una flashcard app o a un quaderno di lingua.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
@@ -312,7 +317,7 @@ button.t4.t-lip{cursor:pointer}
 .howo[aria-pressed=true] b:before{content:"✓ ";color:#1f56a8}
 .signnote{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;background:#fff4e6;border:1.5px solid #ffc078;border-radius:14px;padding:10px;margin:12px 0 0}
 .signnote svg{width:44px;height:44px}.signnote p{margin:2px 0 0}
-.tiles4.lipsfirst .t-lip{order:-1}
+.tiles4.lipsfirst .t-lip{order:-1} .lipday{border:1.5px solid #e1e7f2;border-radius:16px;padding:12px 14px;margin:14px 0 0;background:#fff} .lipdayp{margin:4px 0 8px} .pcstart{margin-top:14px} .pcstart h2{margin:0 0 10px} .pcfrom{display:grid;gap:8px} .pcfrom button{text-align:start;display:flex;flex-direction:column;gap:2px;padding:12px 14px} .pcfrom button span{font-size:14px;opacity:.75} .pcgoal{display:flex;flex-wrap:wrap;gap:6px} .pcgoal button{padding:8px 12px;border-radius:999px;font-size:14px} .pcgoal button.on{background:#1f4fd1;color:#fff;border-color:#1f4fd1} .pcchosen{margin:6px 0}
 .mpbtn.hidden,.mpm.hidden{display:none}.mpbtn{margin-top:6px}
 .mpm{margin-top:8px;border:1.5px solid #e1e7f2;border-radius:12px;padding:8px}
 .mpmsg{margin:0 0 6px;font-weight:700;color:#1f56a8;min-height:1em}
@@ -602,9 +607,9 @@ const lettersHTML=(id,g)=>{const b=[...B[id].p],a=[...(g||"")];return `<div clas
 const profile=()=>{const L=pcWordIds().filter(id=>wst(id).learned).map(id=>B[id].p).slice(-60);const M=S.meta.mistakes.slice(0,8).map(m=>`${B[m.id].p} (${m.type==="write"?"scrittura":"riconoscimento"}: «${m.given}»)`);
  const pn=pcNext();return `Parole principali: ${W.map(w=>w.he+" = "+w.it+(w.reg==="b"?" [biblico]":" [moderno]")).join("; ")}.\nCorso completo: ${PCLS.filter(pcDone).length} lezioni fatte su ${PCLS.length}; prossima lezione: ${pn?pn.t[0]:"nessuna"}.\nParole già imparate: ${L.join(", ")||"nessuna"}.\nErrori recenti: ${M.join("; ")||"nessuno"}.`};
 const RULES=`Sei il tutor di IvriSee, un'app senza scopo di lucro per imparare l'ebraico moderno e biblico. Lo studente è un adulto italiano con sordità completa: non fare mai riferimento all'ascolto, all'audio o alla pronuncia ad alta voce come metodo; usa indizi visivi (forma delle lettere, posizione dei punti del niqqud, confronto con parole già note). Rispondi sempre in italiano chiaro, con frasi brevi. Quando scrivi una parola ebraica metti il niqqud, poi la traslitterazione e la traduzione. Distingui ebraico moderno e biblico quando serve. Non inventare citazioni: cita un versetto (libro, capitolo, versetto) solo se ne sei sicuro. Massimo 150 parole salvo richiesta esplicita.`;
-function aiMsg(e){if(!e)returnT("Errore sconosciuto.","שגיאה לא ידועה.");if(e.code==="rate_limited"){S.aiLimit=true;return e.reason==="usage_limit"?T("Hai raggiunto il limite di utilizzo di Claude del tuo account per ora. Puoi continuare a esercitarti: le correzioni di base funzionano anche senza il tutor.","הגעת למגבלת השימוש של Claude בחשבון שלך לעכשיו. אפשר להמשיך לתרגל: התיקונים הבסיסיים עובדים גם בלי המורה."):T("Troppe richieste in poco tempo. Riprova tra qualche minuto.","יותר מדי בקשות בזמן קצר. נסו שוב בעוד כמה דקות.")}
- if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code)){S.aiOff=true;returnT("Il tutor non è disponibile in questa visualizzazione (","המורה לא זמין בתצוגה הזו (")+e.code+T("). Gli esercizi continuano a funzionare.","). התרגילים ממשיכים לעבוד.")}
- if(e.code==="session_expired")returnT("Accedi di nuovo a Claude per usare il tutor.","היכנסו שוב ל־Claude כדי להשתמש במורה.");if(e.code==="cancelled")return"";returnT("Il tutor non ha risposto (","המורה לא ענה (")+e.code+T("). Puoi riprovare.","). אפשר לנסות שוב.")}
+function aiMsg(e){if(!e)return T("Errore sconosciuto.","שגיאה לא ידועה.");if(e.code==="rate_limited"){S.aiLimit=true;return e.reason==="usage_limit"?T("Hai raggiunto il limite di utilizzo di Claude del tuo account per ora. Puoi continuare a esercitarti: le correzioni di base funzionano anche senza il tutor.","הגעת למגבלת השימוש של Claude בחשבון שלך לעכשיו. אפשר להמשיך לתרגל: התיקונים הבסיסיים עובדים גם בלי המורה."):T("Troppe richieste in poco tempo. Riprova tra qualche minuto.","יותר מדי בקשות בזמן קצר. נסו שוב בעוד כמה דקות.")}
+ if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code)){S.aiOff=true;devProbe("aioff",{code:e.code});return T("Il tutor Claude non è attivo in questa visualizzazione. Tutto il corso, le labbra e gli esercizi funzionano lo stesso.","המורה Claude לא פעיל בתצוגה הזו. כל הקורס, השפתיים והתרגילים עובדים בלי זה.")}
+ if(e.code==="session_expired")return T("Accedi di nuovo a Claude per usare il tutor.","היכנסו שוב ל־Claude כדי להשתמש במורה.");if(e.code==="cancelled")return"";return T("Il tutor non ha risposto. Puoi riprovare tra poco: gli esercizi funzionano lo stesso.","המורה לא ענה. אפשר לנסות שוב עוד מעט: התרגילים עובדים בכל מקרה.")+(e.code?" ("+e.code+")":"")}
 const aiReady=()=>S.sample&&!S.aiOff&&!S.sim&&!S.aiLimit;
 async function ask(input,opts){if(S.sim)throw{code:"rate_limited",reason:"usage_limit"};S.aiSession++;S.meta.aiCalls=(S.meta.aiCalls||0)+1;putMeta();return S.sample(input,opts)}
 
@@ -646,6 +651,21 @@ function bindTry(w){bindKb();const inp=$("#ans"),sl=[...V.querySelectorAll("#slo
  $("#show").onclick=()=>{inp.value=w.p;inp.readOnly=true;paint(w.p,true);$("#fb").innerHTML=`<div class="fb ok"><strong>${T("Risposta","התשובה")}</strong><span class="he" lang="he" style="font-size:30px">${w.he}</span> → ${w.p} · ${w.tr}</div>`};
  $("#again").onclick=()=>{inp.readOnly=false;inp.value="";paint("");$("#fb").innerHTML="";open()};
  return open}
+const LIPGOAL=5;
+const dayN=n=>n===1?T("1 giorno di fila","יום אחד ברצף"):T(`${n} giorni di fila`,`${n} ימים ברצף`);
+const lipDay=()=>{const t=today(),d=S.meta.lipd||{};const live=d.last===t||d.last===addDays(t,-1);return{n:d.day===t?d.n||0:0,ok:d.day===t?d.ok||0:0,streak:live?d.streak||0:0,doneToday:d.last===t}};
+function lipDayAdd(ok){const t=today();let d=Object.assign({},S.meta.lipd||{});if(d.day!==t){d.day=t;d.n=0;d.ok=0}d.n++;if(ok)d.ok++;
+ if(d.n===LIPGOAL&&d.last!==t){d.streak=d.last===addDays(t,-1)?(d.streak||0)+1:1;d.last=t}S.meta.lipd=d;touchDay();putMeta();lipDayShow()}
+function lipDayShow(){const p=document.getElementById("lipdayp");if(!p)return;const x=lipDay();
+ p.innerHTML=x.n>=LIPGOAL?`<b>✓ ${T("Allenamento di oggi fatto","האימון של היום הושלם")}</b> · ${T(`${x.ok} giuste su ${x.n}`,`${x.ok} נכונות מתוך ${x.n}`)} · ${dayN(x.streak)}`
+  :`<b>${T("Allenamento di oggi","האימון של היום")}: ${x.n}/${LIPGOAL}</b> · ${T("guarda la bocca e scegli la parola","צפו בפה ובחרו את המילה")}`}
+function lipDayHTML(){const x=lipDay(),pc=Math.min(100,Math.round(x.n/LIPGOAL*100));
+ return `<section class="lipday"><div class="pch-t"><b>${T("Labbra: 2 minuti al giorno","שפתיים: 2 דקות ביום")}</b><span>${x.streak?dayN(x.streak):T("Comincia oggi","מתחילים היום")}</span></div>
+ <div class="pcbar"><i style="width:${pc}%"></i></div>
+ <p class="small" style="margin:6px 0 8px">${x.n>=LIPGOAL?T(`Fatto per oggi: ${x.ok} giuste su ${x.n}. Torna domani per non perdere la serie.`,`סיימתם להיום: ${x.ok} נכונות מתוך ${x.n}. חזרו מחר כדי לא לשבור את הרצף.`):T(`Guarda ${LIPGOAL} parole sulle labbra e indovinale. Oggi: ${x.n}/${LIPGOAL}.`,`צפו ב־${LIPGOAL} מילים על השפתיים ונחשו אותן. היום: ${x.n}/${LIPGOAL}.`)}</p>
+ <button class="${x.n>=LIPGOAL?"":"pri"}" data-lipday="1">${x.n>=LIPGOAL?T("Ancora qualche parola","עוד כמה מילים"):x.n?T("Continua l'allenamento","להמשיך את האימון"):T("Inizia l'allenamento","להתחיל את האימון")}</button></section>`}
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-lipday]");if(!t)return;ev.preventDefault();LS.daily=true;if(location.hash==="#labbra")render(true);else location.hash="labbra"});
+function lipDayHook(){lipDayShow();if(LS.daily){LS.daily=false;const x=document.getElementById("lipex");if(x&&x.scrollIntoView)setTimeout(()=>x.scrollIntoView({behavior:"smooth",block:"start"}),60)}}
 function home(){if(waiting())return;const s=stats(),r=S.meta.resume,can=r&&r.date===today()&&r.i<r.q.length;const w=B[S.cur]||B.mayim;
  const how=S.meta.how||[],pr=pcResumable();
  V.innerHTML=`${!S.meta.how&&!howLater()?howHTML(true):""}${heroCard(w)}
@@ -653,7 +673,7 @@ function home(){if(waiting())return;const s=stats(),r=S.meta.resume,can=r&&r.dat
  <button class="t4 t-write" id="t-write">${G.write}<b>${T("Scrivi","כתיבה")}</b><span>${T("Esercitati a scrivere","תרגול כתיבה")}</span></button>
  <button class="t4 t-rem" id="t-rem">${G.brain}<b>${T("Ricorda","זכירה")}</b><span>${s.due?T(`${s.due} da ripassare`,`${s.due} לחזרה`):T("Ripasso intelligente","חזרה חכמה")}</span></button>
  <button class="t4 t-lip" data-go="labbra" data-lipw="${w.id}">${G.lips}<b>${T("Labbra","שפתיים")}</b><span>${T("Guarda come si muove la bocca","איך הפה זז")}</span></button></div>
- ${pcHomeHTML()}${crHomeHTML()}${how.includes("sign")?signNoteHTML():""}${tryHTML(w)}${parHTML(w)}
+ ${lipDayHTML()}${pcHomeHTML()}${crHomeHTML()}${how.includes("sign")?signNoteHTML():""}${tryHTML(w)}${parHTML(w)}
  <div class="cta-row"><button class="pri cta" id="go">${pr?T("Riprendi la lezione","להמשיך את השיעור"):T("Inizia la lezione","להתחיל שיעור")}</button></div>
  ${pr?`<p class="note center">${T(`Lezione in corso: sei al passo ${pr.i+1} di ${pr.q.length}.`,`שיעור בתהליך: שלב ${pr.i+1} מתוך ${pr.q.length}.`)}</p>`:""}
  <div class="mini-stats"><span><b>${s.n}/${s.tot}</b> ${T("parole imparate","מילים נלמדו")}</span><span><b>${S.meta.mistakes.length}</b> ${T("errori da ripassare","טעויות לחזרה")}</span><span><b>${S.meta.streak||0}</b> ${T("giorni di fila","ימים ברצף")}</span></div>
@@ -728,8 +748,8 @@ function progress(){const s=stats();V.innerHTML=`<h1>${T("I tuoi progressi","ה�
   try{const j=JSON.parse(t.value);if(j.app!=="IvriSee")throw 0;confirmBox(T("Sostituire i progressi attuali con quelli importati?","להחליף את ההתקדמות הנוכחית בזו שיובאה?"),()=>{for(const w of W)if(j.words&&j.words[w.id])putWord(w.id,Object.assign({},j.words[w.id]));S.meta=Object.assign(blankMeta(),j.meta||{});putMeta();render()})}catch(e){$("#pm").textContent=T("Testo non valido.","טקסט לא תקין.")}};
  $("#rst").onclick=()=>confirmBox(T("Azzerare tutti i progressi di questo account? Non si può annullare.","לאפס את כל ההתקדמות בחשבון הזה? אי אפשר לבטל."),()=>{for(const w of W)putWord(w.id,{box:0,due:null,seen:0,ok:0,ko:0,learned:false});S.meta=blankMeta();putMeta();render()})}
 function confirmBox(t,yes){const d=$("#dlg");$("#dlgText").textContent=t;$("#dlgNo").textContent=T("Annulla","ביטול");$("#dlgYes").textContent=T("Conferma","אישור");d.classList.remove("hidden");$("#dlgYes").focus();$("#dlgNo").onclick=()=>d.classList.add("hidden");$("#dlgYes").onclick=()=>{d.classList.add("hidden");yes()}}
-async function diag(){const rows=[["Archivio (db)",S.db?"disponibile":"non disponibile"],["Modalità di salvataggio",{cloud:"account Claude",local:"solo questo dispositivo",start:"avvio"}[S.mode]+(S.readOnly?" · scrittura rifiutata":"")],["ID utente (abbreviato)",S.uid?S.uid.slice(0,6)+"…"+S.uid.slice(-4):"nessuno"],["Primo caricamento dal server",S.loaded?"sì":"no"],["Ultima lettura",S.lastSnap?`${S.lastSnap.t} · ${S.lastSnap.n} documenti${S.lastSnap.cache?" (copia locale)":""}`:"—"],["Ultimo salvataggio da questo dispositivo",S.lastWrite||"—"],["Dispositivo che ha salvato per ultimo",S.meta.device||"—"],["Questo dispositivo",DEVLBL],["Tutor Claude (sample)",S.sample?(S.aiOff?"rifiutato":"disponibile"):"non disponibile"],["Chiamate al tutor: sessione / totale account",S.aiSession+" / "+(S.meta.aiCalls||0)],["Limite di utilizzo raggiunto",S.aiLimit?"sì":"no"],["Installazione desktop",S.desktop?"…":"non disponibile"],["Ultimo errore",S.err||"—"]];
- const DH=["מאגר נתונים (db)","מצב שמירה","מזהה משתמש (מקוצר)","טעינה ראשונה מהשרת","קריאה אחרונה","שמירה אחרונה מהמכשיר הזה","המכשיר ששמר אחרון","המכשיר הזה","המורה Claude (sample)","קריאות למורה: הפעלה / סך הכול","הגעה למגבלת שימוש","התקנה במחשב","שגיאה אחרונה"];
+async function diag(){const rows=[["Archivio (db)",S.db?"disponibile":"non disponibile"],["Modalità di salvataggio",{cloud:"account Claude",local:"solo questo dispositivo",start:"avvio"}[S.mode]+(S.readOnly?" · scrittura rifiutata":"")],["ID utente",S.uid||"nessuno"],["Primo caricamento dal server",S.loaded?"sì":"no"],["Ultima lettura",S.lastSnap?`${S.lastSnap.t} · ${S.lastSnap.n} documenti${S.lastSnap.cache?" (copia locale)":""}`:"—"],["Ultimo salvataggio da questo dispositivo",S.lastWrite||"—"],["Dispositivo che ha salvato per ultimo",S.meta.device||"—"],["Questo dispositivo",DEVLBL],["Tutor Claude (sample)",S.sample?(S.aiOff?"rifiutato":"disponibile"):"non disponibile"],["Chiamate al tutor: sessione / totale account",S.aiSession+" / "+(S.meta.aiCalls||0)],["Limite di utilizzo raggiunto",S.aiLimit?"sì":"no"],["Installazione desktop",S.desktop?"…":"non disponibile"],["Ultimo errore",S.err||"—"]];
+ const DH=["מאגר נתונים (db)","מצב שמירה","מזהה משתמש","טעינה ראשונה מהשרת","קריאה אחרונה","שמירה אחרונה מהמכשיר הזה","המכשיר ששמר אחרון","המכשיר הזה","המורה Claude (sample)","קריאות למורה: הפעלה / סך הכול","הגעה למגבלת שימוש","התקנה במחשב","שגיאה אחרונה"];
  V.innerHTML=`<h1>${T("Diagnostica","אבחון")}</h1><p class="mute">${T("Versione dell'app: 9 (corso completo, verificato). Per i test di fattibilità.","גרסה 9 (קורס מלא, נבדק). לבדיקות היתכנות: צלמו את המסך הזה בכל מכשיר. הערכים באיטלקית.")}</p><table class="stack"><thead><tr><th>${T("Voce","פריט")}</th><th>${T("Valore","ערך")}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(S.lang==="he"?DH[rows.indexOf(r)]:r[0])}</td><td id="d${rows.indexOf(r)}">${esc(r[1])}</td></tr>`).join("")}</tbody></table>
  <h2>${T("Simulazione","הדמיה")}</h2><label class="row"><input type="checkbox" id="sim" ${S.sim?"checked":""} style="width:24px;height:24px"> ${T("Simula limite di utilizzo raggiunto (nessuna chiamata a Claude)","הדמיה: מגבלת השימוש נגמרה (בלי פנייה ל־Claude)")}</label><p class="note">${T("Serve a verificare che gli esercizi continuino senza AI. Non consuma il tuo utilizzo.","בודק שהתרגילים ממשיכים בלי AI. לא צורך שימוש.")}</p>
  <h2>${T("Prova del tutor","בדיקת המורה")}</h2><button id="ping">${T("Invia una domanda di prova","שליחת שאלת בדיקה")}</button><p id="pong" class="note" style="white-space:pre-wrap"></p>${devProbesHTML()}`;
@@ -825,7 +845,7 @@ function labbra(){if(waiting())return;if(window.IVRI_MIRROR&&!LS.mw){LS.mw=1;try
   <div class="lipstrip" aria-label="${T("Le forme della bocca, in ordine","צורות הפה, לפי הסדר")}">${sy.map((y,yi)=>`<div class="lipsyl" data-y="${yi}"><div class="lipsegs">${y.s.map((s,si)=>`<figure class="lipseg" data-k="${yi}-${si}"><div class="lipmini"></div><figcaption>${VCOL[s[0]]?`<span style="color:${VCOL[s[0]]}">${s[0]}</span>`:s[0]}</figcaption></figure>`).join("")}</div><b>${y.t}</b></div>`).join("")}</div>
  </section>
  ${sideHTML(svFirst,clusters(w.he).map(c=>c[0]))}${mirrorHTML(id)}${groupsHTML()}
- <section class="lipex" id="lipex"><h2>${T("Esercizio: guarda e indovina","תרגיל: צפו ונחשו")}</h2><p class="small mute">${T("La bocca dice una parola. Quale?","הפה אומר מילה. איזו?")}</p><div id="exbody"></div></section>`;
+ <section class="lipex" id="lipex"><h2>${T("Esercizio: guarda e indovina","תרגיל: צפו ונחשו")}</h2><p id="lipdayp" class="lipdayp small"></p><p class="small mute">${T("La bocca dice una parola. Quale?","הפה אומר מילה. איזו?")}</p><div id="exbody"></div></section>`;
  const on=V.querySelector(".lchip.on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
  const big=makeMouth($("#lipbig"),false);big.set(VIS.REST);
  const fl=lipSeq(id);V.querySelectorAll(".lipmini").forEach((m,i)=>{makeMouth(m,true).set(fl[i].p)});
@@ -839,7 +859,7 @@ function labbra(){if(waiting())return;if(window.IVRI_MIRROR&&!LS.mw){LS.mw=1;try
  V.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>svShow(b.dataset.sv,false));svShow(svFirst,false);bindMirror(id);laEx();
  $("#lp3").onclick=e=>{LS.loop=!LS.loop;e.currentTarget.setAttribute("aria-pressed",LS.loop);if(LS.loop)go(LS.speed)};
  V.querySelectorAll("[data-lip]").forEach(b=>b.onclick=()=>{LS.id=b.dataset.lip;labbra();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)$("#lp1").click()});
- lipEx()}
+ lipEx();lipDayHook()}
 function lipEx(next){const box=$("#exbody");if(!box)return;let e=LS.ex;
  if(!e||next){const ids=Object.keys(LIPS).filter(x=>!B[x].k||B[x].k==="w"&&wst(x).seen),t=ids[Math.floor(Math.random()*ids.length)],pool=ids.filter(x=>x!==t).sort(()=>Math.random()-.5).slice(0,3);e=LS.ex={t,ch:[t,...pool].sort(()=>Math.random()-.5),done:null}}
  box.innerHTML=`<div class="exrow"><div class="exmouth" id="exm"></div><div class="exbtns"><button class="pri" id="ex1">${LIC.play}<span>${T("Guarda","צפייה")}</span></button><button id="ex2">${LIC.slow}<span>${T("Lento ½","לאט ½")}</span></button></div></div>
@@ -847,7 +867,7 @@ function lipEx(next){const box=$("#exbody");if(!box)return;let e=LS.ex;
  <div id="exfb" aria-live="assertive">${e.done?`<div class="fb ${e.done===e.t?"ok":"ko"}"><strong>${e.done===e.t?T("✓ Esatto!","✓ נכון!"):T("✗ Era un'altra","✗ זו הייתה מילה אחרת")}</strong><span class="he" lang="he" style="font-size:26px">${B[e.t].he}</span> · ${TS[e.t]||B[e.t].tr} · ${cap(B[e.t].it)}</div><div class="row" style="margin-top:8px"><button class="pri" id="exn">${T("Un'altra parola","מילה נוספת")}</button></div>`:""}</div>`;
  const m=makeMouth($("#exm"),false);m.set(VIS.REST);const play=sp=>lipPlay(e.t,m,sp,null,null);
  $("#ex1").onclick=()=>play(1);$("#ex2").onclick=()=>play(.5);
- box.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{if(e.done)return;e.done=b.dataset.ch;lipEx()});
+ box.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{if(e.done)return;e.done=b.dataset.ch;lipEx();lipDayAdd(e.done===e.t)});
  const n=$("#exn");if(n)n.onclick=()=>lipEx(true)}
 document.addEventListener("click",ev=>{const g=ev.target.closest&&ev.target.closest("[data-go]");if(g){ev.preventDefault();if(g.dataset.lipw)LS.id=g.dataset.lipw;location.hash=g.dataset.go}});
 /* ---- Prova video: un file video ospitato nell'artifact (/_blob/) si carica e si riproduce? ---- */
@@ -1001,6 +1021,7 @@ function bindMirror(id){const mm=makeMouth($("#mirm"),false);mm.set(VIS.REST);co
   msg(deny?T("Il browser ha bloccato la fotocamera","הדפדפן חסם את המצלמה"):en==="none"?T("Questo browser non apre la fotocamera","הדפדפן הזה לא פותח מצלמה"):T("La fotocamera non si apre","המצלמה לא נפתחה"));
   g.textContent=T("Riprova lo specchio","ניסיון נוסף");
   if(altP)altP.textContent=deny?T("Per vederti dal vivo, permetti a questa pagina di usare la fotocamera: tocca il lucchetto o le impostazioni accanto all'indirizzo, scegli Fotocamera › Consenti, poi tocca «Riprova lo specchio». Oppure registra un breve video: resta solo sul telefono.","כדי לראות את עצמכם בשידור חי, אפשרו לדף הזה להשתמש במצלמה: לחצו על סמל המנעול או ההגדרות ליד כתובת האתר, בחרו «מצלמה» ואז «אפשר», ולחצו «ניסיון נוסף». אפשר גם לצלם סרטון קצר: הוא נשאר רק בטלפון."):T("Controlla che nessun'altra app stia usando la fotocamera e tocca «Riprova lo specchio». Oppure registra un breve video: resta solo sul telefono.","בדקו שאף אפליקציה אחרת לא משתמשת במצלמה ולחצו «ניסיון נוסף». אפשר גם לצלם סרטון קצר: הוא נשאר רק בטלפון.");
+  if(deny&&altP&&/iPhone|iPad|iPod/.test(navigator.userAgent))altP.textContent=T("Su iPhone: tocca «aA» nella barra dell'indirizzo › Impostazioni sito web › Fotocamera › Consenti. Poi tocca «Riprova lo specchio». Oppure registra un breve video: resta solo sul telefono.","באייפון: לחצו על «aA» בשורת הכתובת › הגדרות אתר › מצלמה › לאפשר. אחר כך לחצו «ניסיון נוסף». או צלמו סרטון קצר: הוא נשאר רק בטלפון.");
   if(altL)altL.classList.remove("hidden");if(alt)alt.classList.remove("hidden")};
  const openCam=()=>{try{fin.click();return true}catch(e){return false}};
  if(clip())clipUI();
@@ -1311,7 +1332,33 @@ const PCLS=CD.units.flatMap(u=>u.lessons.map(l=>Object.assign(l,{u})));
 const pcL=id=>PCLS.find(l=>l.id===id);
 const pcDone=l=>!!(S.meta.pcd&&S.meta.pcd[l.id]);
 const pcSeen=l=>l.items.filter(id=>wst(id).seen).length;
-const pcNext=()=>PCLS.find(l=>!pcDone(l))||null;
+const PCTOR=["shabbat","benedizioni","shema","sinagoga","feste","persone_bib","luoghi_bib","verbi_bib","parole_bib","creazione"];
+const pcU=id=>(CD.units.find(u=>u.id===id)||{lessons:[]}).lessons;
+const pcSkip=l=>{const f=S.meta.pcFrom;return f==="niq"?l.u.id==="alef":f==="l1"?(l.u.id==="alef"||l.u.id==="niq"):false};
+const pcOrder=()=>{if(!S.meta.pcFrom)return PCLS;const g=S.meta.pcGoal||"mix",talk=[...pcU("l1"),...pcU("l2")],tor=PCTOR.map(pcL).filter(Boolean);
+ pcU("torah").forEach(l=>{if(!tor.includes(l))tor.push(l)});let mid;
+ if(g==="talk")mid=[...talk,...tor];else if(g==="torah")mid=[...tor,...talk];
+ else{mid=talk.slice(0,3);let a=3,b=0;while(a<talk.length||b<tor.length){if(b<tor.length)mid.push(tor[b++]);for(let k=0;k<3&&a<talk.length;k++)mid.push(talk[a++])}}
+ return [...pcU("alef"),...pcU("niq"),...mid]};
+const pcNext=(not)=>pcOrder().find(l=>l!==not&&!pcDone(l)&&!pcSkip(l))||null;
+let PCG=null;
+const pcGoalT=g=>({mix:T("Torah e preghiere + conversazione","תורה ותפילה + שיחה"),talk:T("Prima la conversazione","קודם שיחה"),torah:T("Prima Torah e preghiere","קודם תורה ותפילה")})[g]||"";
+const pcFromT=f=>({alef:T("dall'alfabeto","מהאלף-בית"),niq:T("dal ripasso del niqqud","מחזרה על הניקוד"),l1:T("dal Livello 1","מרמה 1")})[f]||"";
+function pcStartHTML(){if(S.meta.pcFrom)return "";const g=PCG||S.meta.pcGoal||"mix";
+ return `<section class="pcstart card" id="pcstart"><h2>${T("Il tuo percorso","המסלול שלך")}</h2>
+ <p class="small mute" style="margin:0 0 6px">${T("1. Cosa vuoi imparare?","1. מה רוצים ללמוד?")}</p>
+ <div class="pcgoal" role="radiogroup">${["mix","talk","torah"].map(k=>`<button role="radio" aria-checked="${g===k}" class="${g===k?"on":""}" data-pcgoal="${k}">${pcGoalT(k)}</button>`).join("")}</div>
+ <p class="small mute" style="margin:14px 0 6px">${T("2. Da dove vuoi iniziare?","2. מאיפה להתחיל?")}</p>
+ <div class="pcfrom"><button data-pcfrom="alef"><b>${T("Dall'alfabeto","מהאלף-בית")}</b><span>${T("Imparo le lettere una per una","ללמוד את האותיות אחת אחת")}</span></button>
+ <button data-pcfrom="niq"><b>${T("Leggo già le lettere","כבר קורא את האותיות")}</b><span>${T("Ripasso il niqqud, poi le parole","חזרה על הניקוד, ואז מילים")}</span></button>
+ <button data-pcfrom="l1"><b>${T("Leggo già con il niqqud","כבר קורא עם ניקוד")}</b><span>${T("Comincio dalle parole (Livello 1)","להתחיל ממילים (רמה 1)")}</span></button></div>
+ <p class="small mute" style="margin-top:8px">${T("Le parole hanno sempre il niqqud. Le lezioni saltate restano aperte per il ripasso.","למילים יש תמיד ניקוד. שיעורים שמדלגים עליהם נשארים פתוחים לחזרה.")}</p></section>`}
+const pcChosenHTML=()=>S.meta.pcFrom?`<p class="small mute pcchosen">${T("Parti","מתחילים")} ${pcFromT(S.meta.pcFrom)} · ${pcGoalT(S.meta.pcGoal||"mix")} · <button class="linkb" data-pcreset="1">${T("Cambia","לשנות")}</button></p>`:"";
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-pcfrom],[data-pcgoal],[data-pcreset]");if(!t)return;ev.preventDefault();
+ if(t.dataset.pcgoal){PCG=t.dataset.pcgoal;if(S.meta.pcFrom){S.meta.pcGoal=PCG;putMeta()}}
+ else if(t.dataset.pcfrom){S.meta.pcFrom=t.dataset.pcfrom;S.meta.pcGoal=PCG||S.meta.pcGoal||"mix";putMeta()}
+ else if(t.dataset.pcreset){S.meta.pcFrom=null;PCG=S.meta.pcGoal||"mix";putMeta()}
+ render(true)});
 const PCIDS=[...new Set(PCLS.flatMap(l=>l.items))];
 const pcWordIds=()=>[...new Set([...W.map(w=>w.id),...PCIDS.filter(id=>pcK(id)==="w")])];
 const pcDue=()=>PCIDS.filter(id=>{const s=wst(id);return s.seen&&s.due&&s.due<=today()});
@@ -1335,16 +1382,16 @@ function pcBindLips(root){const M={};(root||V).querySelectorAll("[data-m]").forE
  (root||V).querySelectorAll("[data-pcplay]").forEach(b=>b.onclick=()=>{const id=b.dataset.pcplay,m=M[id];if(m)lipPlay(id,m,+b.dataset.sp,null,null)});return M}
 /* ---- mappa del corso ---- */
 function pcHomeHTML(){const nx=pcNext(),due=pcDue().length,tot=PCLS.length,dn=PCLS.filter(pcDone).length;
- return `<section class="pchome"><div class="pch-t"><b>${T("Il tuo corso di ebraico","קורס העברית שלך")}</b><span>${T(`${dn} di ${tot} lezioni`,`${dn} מתוך ${tot} שיעורים`)}</span></div><div class="pcbar"><i style="width:${Math.round(dn/tot*100)}%"></i></div>
+ return `${pcStartHTML()}<section class="pchome"><div class="pch-t"><b>${T("Il tuo corso di ebraico","קורס העברית שלך")}</b><span>${T(`${dn} di ${tot} lezioni`,`${dn} מתוך ${tot} שיעורים`)}</span></div><div class="pcbar"><i style="width:${Math.round(dn/tot*100)}%"></i></div>
  ${nx?`<p class="pch-n">${T("Prossima lezione","השיעור הבא")}: <b>${pcT(nx.t)}</b> <span class="mute small">· ${pcT(nx.u.t)}</span></p>`:`<p class="pch-n">${T("Hai completato tutte le lezioni!","סיימת את כל השיעורים!")}</p>`}
  <div class="row">${pcResumable()?pcResBtn(pcResumable()):nx?`<button class="pri" data-pcopen="${nx.id}">${T("Continua il corso","להמשיך בקורס")}</button>`:""}${due?`<button data-pcrev="1">${T(`Ripassa ${due}`,`חזרה על ${due}`)}</button>`:""}<a class="btn" href="#percorso">${T("Tutte le lezioni","כל השיעורים")}</a></div></section>`}
 function percorso(){if(waiting())return;lipStop();if(typeof camStop==="function")camStop();if(PC.run)return pcStep();
  if(PC.open){const l=pcL(PC.open);if(l)return pcLessonView(l);PC.open=null}
  const nx=pcNext(),due=pcDue().length,tot=PCLS.length,dn=PCLS.filter(pcDone).length,nw=pcWordIds().length;let n=0;
- V.innerHTML=`<h1>${T("Il corso","הקורס")}</h1><section class="pchome"><div class="pcbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}"><i style="width:${Math.round(dn/tot*100)}%"></i></div>
- <p class="small mute">${T(`${dn} lezioni completate su ${tot}. Nel corso: ${nw} parole, frasi e versetti della Torah.`,`הושלמו ${dn} מתוך ${tot} שיעורים. בקורס: ${nw} מילים, משפטים ופסוקים מהתורה.`)}</p>
+ V.innerHTML=`<h1>${T("Il corso","הקורס")}</h1>${pcStartHTML()}<section class="pchome"><div class="pcbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}"><i style="width:${Math.round(dn/tot*100)}%"></i></div>
+ ${pcChosenHTML()}<p class="small mute">${T(`${dn} lezioni completate su ${tot}. Nel corso: ${nw} parole, frasi e versetti della Torah.`,`הושלמו ${dn} מתוך ${tot} שיעורים. בקורס: ${nw} מילים, משפטים ופסוקים מהתורה.`)}</p>
  <div class="row">${pcResumable()?pcResBtn(pcResumable()):""}${nx?`<button class="${pcResumable()?"":"pri"}" data-pcopen="${nx.id}">${T("Continua","להמשיך")}: ${pcT(nx.t)}</button>`:""}${due?`<button data-pcrev="1">${T(`Ripasso: ${due} da ripassare`,`חזרה: ${due} לחזרה`)}</button>`:""}</div></section>
- ${CD.units.map(u=>`<section class="pcunit"><h2>${pcT(u.t)}</h2><ol class="pcls">${u.lessons.map(l=>{n++;const d=pcDone(l),sn=pcSeen(l),c=l.items.length;
+ ${CD.units.map(u=>`<section class="pcunit"><h2>${pcT(u.t)}</h2>${u.lessons.some(pcSkip)?`<p class="small mute">${T("Facoltativa: l'hai saltata, puoi ripassarla quando vuoi.","לא חובה: דילגתם עליה, אפשר לחזור עליה מתי שרוצים.")}</p>`:""}<ol class="pcls">${u.lessons.map(l=>{n++;const d=pcDone(l),sn=pcSeen(l),c=l.items.length;
   const pv=l.items.slice(0,3).map(id=>B[id]?`<bdi lang="he">${esc(B[id].k==="v"?B[id].he.split(" ").slice(0,2).join(" ")+"…":B[id].he)}</bdi>`:"").join(" · ");
   return `<li><button class="pcl${d?" done":""}${nx&&nx.id===l.id?" next":""}" data-pcopen="${l.id}"><span class="pcn" aria-hidden="true">${d?"✓":n}</span><span class="pct"><b>${pcT(l.t)}</b><small class="he" dir="rtl">${pv}</small></span><span class="pcc">${d?T("fatta","הושלם"):sn?`${sn}/${c}`:c}</span></button></li>`}).join("")}</ol></section>`).join("")}`}
 function pcLessonView(l){const ix=PCLS.indexOf(l),done=pcDone(l);
@@ -1386,7 +1433,7 @@ function pcFinish(r){for(const [id,ok] of Object.entries(r.res))grade(id,ok);
  if(r.lid){S.meta.pcd=Object.assign({},S.meta.pcd||{});S.meta.pcd[r.lid]={at:Date.now(),ok:r.ok,n:r.n}}S.meta.pcrun=null;touchDay();putMeta()}
 function pcNextStep(){const r=PC.run;r.i++;if(r.i>=r.q.length&&!r.fin){r.fin=true;pcFinish(r)}else if(r.i<r.q.length){pcSave(r);putMeta()}render(true);window.scrollTo&&window.scrollTo(0,0)}
 function pcStep(){const r=PC.run;
- if(r.i>=r.q.length){const l=r.lid&&pcL(r.lid),nx=l?PCLS[PCLS.indexOf(l)+1]:null,wrong=Object.entries(r.res).filter(([,o])=>!o).map(([id])=>id);
+ if(r.i>=r.q.length){const l=r.lid&&pcL(r.lid),nx=l?pcNext(l):null,wrong=Object.entries(r.res).filter(([,o])=>!o).map(([id])=>id);
   V.innerHTML=`<section class="hero2 done"><div><h1>${l?T("Lezione completata!","השיעור הושלם!"):T("Ripasso completato!","החזרה הושלמה!")}</h1><p>${T(`Risposte giuste: ${r.ok} su ${r.n}.`,`תשובות נכונות: ${r.ok} מתוך ${r.n}.`)} ${T("Il ripasso è programmato in base ai tuoi risultati.","החזרות נקבעו לפי התוצאות.")}</p></div></section>
   ${wrong.length?`<h2>${T("Da rivedere","כדאי לחזור על")}</h2><div class="pcwrong">${wrong.map(id=>`<span>${B[id].k==="l"?`<b class="hei" lang="he">${B[id].he}</b> ${esc(B[id].it)}`:`${pcHe(B[id].k==="v"?B[id].he.split(" ").slice(0,3).join(" ")+"…":B[id].he,"")} <small>${esc(B[id].it)}</small>`}</span>`).join("")}</div>`:""}
   <div class="row" style="margin-top:14px">${nx?`<button class="pri" data-pcopen="${nx.id}">${T("Lezione successiva","לשיעור הבא")}: ${pcT(nx.t)}</button>`:""}<button id="pcmap">${T("Tutte le lezioni","כל השיעורים")}</button></div>`;
