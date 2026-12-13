@@ -451,7 +451,7 @@ button.t4.t-lip{cursor:pointer}
 .pcwrong{display:flex;flex-wrap:wrap;gap:8px}.pcwrong>span{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}.pcwrong .he{font:700 22px "Frank Ruhl Libre",serif}
 .pcwu{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}.pcwu>summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .pcwu .crw .he{font:700 20px "Frank Ruhl Libre",serif}
-.mirrormode nav.tabbar,.mirrormode .lipjump,.mirrormode #sv,.mirrormode #simili,.mirrormode #lipex,.mirrormode #camalt .filebtn{display:none!important}.mirrormode body{padding-bottom:24px}
+.mirrormode nav.tabbar,.mirrormode .lipjump,.mirrormode #sv,.mirrormode #simili,.mirrormode #lipex{display:none!important}.mirrormode body{padding-bottom:24px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -990,13 +990,18 @@ function bindMirror(id){const mm=makeMouth($("#mirm"),false);mm.set(VIS.REST);co
  $("#mirp").onclick=()=>{clipSync(1);lipPlay(id,mm,1,tgt,()=>mpTarget(null))};$("#mirs").onclick=()=>{clipSync(.5);lipPlay(id,mm,.5,tgt,()=>mpTarget(null))};
  $("#mpgo").onclick=()=>mpStart(v);const showMp=()=>$("#mpwrap").classList.remove("hidden");
  let pol=null;try{pol=document.featurePolicy&&document.featurePolicy.allowsFeature?document.featurePolicy.allowsFeature("camera"):null}catch(e){}
- let blk=false;try{blk=localStorage.getItem("ivrisee:camblocked")==="1"}catch(e){}
- const gmd=()=>navigator.mediaDevices,clip=()=>{const m=gmd();return pol===false||blk||!m||!m.getUserMedia};
+ let blk=false;try{blk=!window.IVRI_MIRROR&&localStorage.getItem("ivrisee:camblocked")==="1"}catch(e){}
+ const gmd=()=>navigator.mediaDevices,clip=()=>{const m=gmd();return !m||!m.getUserMedia||(!window.IVRI_MIRROR&&(pol===false||blk))};
  const altP=alt&&alt.querySelector("p"),altL=alt&&alt.querySelector("label");
- const clipUI=()=>{const lv=$("#camlive");if(lv)lv.classList.remove("hidden");g.textContent=v&&v.src&&!v.srcObject?T("Registra di nuovo","צילום חדש"):T("Registra un video","צילום סרטון");
+ const clipUI=()=>{if(window.IVRI_MIRROR){mirBlocked("none");return}const lv=$("#camlive");if(lv)lv.classList.remove("hidden");g.textContent=v&&v.src&&!v.srcObject?T("Registra di nuovo","צילום חדש"):T("Registra un video","צילום סרטון");
   if(!(v&&v.src)){msg(T("Tocca «Specchio dal vivo»","לחצו «מראה חי»"))}
   if(altP)altP.textContent=T("Dentro Claude la fotocamera dal vivo non si apre. «Specchio dal vivo» apre lo stesso specchio nel browser del telefono. Oppure «Registra un video»: il video appare qui accanto alla bocca modello e la misura parte da sola. Il video resta solo sul telefono.","בתוך Claude המצלמה החיה לא נפתחת. «מראה חי» פותח את אותה המראה בדפדפן של הטלפון. אפשר גם «צילום סרטון»: הסרטון יופיע כאן ליד פה הדוגמה והמדידה תתחיל לבד. הסרטון נשאר רק בטלפון.");
   if(altL)altL.classList.add("hidden");if(alt)alt.classList.remove("hidden")};
+ const mirBlocked=en=>{const deny=en==="NotAllowedError"||en==="SecurityError";
+  msg(deny?T("Il browser ha bloccato la fotocamera","הדפדפן חסם את המצלמה"):en==="none"?T("Questo browser non apre la fotocamera","הדפדפן הזה לא פותח מצלמה"):T("La fotocamera non si apre","המצלמה לא נפתחה"));
+  g.textContent=T("Riprova lo specchio","ניסיון נוסף");
+  if(altP)altP.textContent=deny?T("Per vederti dal vivo, permetti a questa pagina di usare la fotocamera: tocca il lucchetto o le impostazioni accanto all'indirizzo, scegli Fotocamera › Consenti, poi tocca «Riprova lo specchio». Oppure registra un breve video: resta solo sul telefono.","כדי לראות את עצמכם בשידור חי, אפשרו לדף הזה להשתמש במצלמה: לחצו על סמל המנעול או ההגדרות ליד כתובת האתר, בחרו «מצלמה» ואז «אפשר», ולחצו «ניסיון נוסף». אפשר גם לצלם סרטון קצר: הוא נשאר רק בטלפון."):T("Controlla che nessun'altra app stia usando la fotocamera e tocca «Riprova lo specchio». Oppure registra un breve video: resta solo sul telefono.","בדקו שאף אפליקציה אחרת לא משתמשת במצלמה ולחצו «ניסיון נוסף». אפשר גם לצלם סרטון קצר: הוא נשאר רק בטלפון.");
+  if(altL)altL.classList.remove("hidden");if(alt)alt.classList.remove("hidden")};
  const openCam=()=>{try{fin.click();return true}catch(e){return false}};
  if(clip())clipUI();
  g.onclick=async()=>{if(clip()){openCam();return}
@@ -1004,8 +1009,9 @@ function bindMirror(id){const mm=makeMouth($("#mirm"),false);mm.set(VIS.REST);co
   msg(T("Apertura…","פותח…"));
   try{CAM=await gmd().getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});v.removeAttribute("src");v.srcObject=CAM;try{const pp=v.play();if(pp&&pp.catch)pp.catch(()=>{})}catch(x){}
    const st=CAM.getVideoTracks()[0].getSettings();devProbe("camera",{ok:true,w:st.width||0,h:st.height||0,policy:pol,faceDetector:"FaceDetector" in window});
-   msg("");g.textContent=T("Chiudi lo specchio","סגירת המראה");showMp()}
+   msg("");if(window.IVRI_MIRROR&&alt)alt.classList.add("hidden");g.textContent=T("Chiudi lo specchio","סגירת המראה");showMp()}
   catch(e){CAM=null;const en=e&&e.name||"error";devProbe("camera",{ok:false,err:en,policy:pol,faceDetector:"FaceDetector" in window});
+   if(window.IVRI_MIRROR){mirBlocked(en);return}
    if(en==="NotAllowedError"||en==="SecurityError"||en==="NotFoundError"||en==="NotReadableError"){blk=true;try{localStorage.setItem("ivrisee:camblocked","1")}catch(x){}clipUI();openCam()}
    else{msg(T("La fotocamera non si apre: usa «Apri la fotocamera».","המצלמה לא נפתחה: נסו «פתיחת המצלמה»."));blk=true;clipUI()}}};
  if(v)v.onclick=()=>{if(v.src&&!v.srcObject){try{if(v.paused){const pp=v.play();if(pp&&pp.catch)pp.catch(()=>{})}else v.pause()}catch(x){}}};
@@ -1033,12 +1039,13 @@ const devProbesHTML=()=>{const f=(k,l)=>{const r=lastProbe(k);return `<li>${l}: 
  return `<h2>${T("Prove del dispositivo","בדיקות המכשיר")}</h2><ul class="small">${f("camera",T("Specchio (fotocamera)","מראה (מצלמה)"))}${f("camfile",T("Video registrato","סרטון מצולם"))}${f("vibra",T("Vibrazione","רטט"))}${f("track",T("Misura della bocca","מדידת הפה"))}</ul>`};
 /* ---- 4b. misura della bocca sul dispositivo (MediaPipe Face Landmarker, Apache 2.0, file salvati dentro l'app) ---- */
 const MPA={b:"./mp/vision_bundle.mjs",l:"./mp/vision_wasm_internal.js",w:"./mp/vision_wasm_internal.wasm",m:"./mp/face_landmarker.task",lic:"./mp/LICENSE.txt",not:"./NOTICE.txt"};
-const MP={lm:null,loading:null,on:false,last:0,seen:0,ms:0};
+const MP={lm:null,loading:null,on:false,last:0,seen:0,ms:0,alt:false};
+const glOK=()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}};
 function unzipStored(buf){const v=new DataView(buf);if(v.getUint32(0,true)!==0x04034b50||v.getUint16(8,true)!==0)throw new Error("model package");
  const sz=v.getUint32(18,true),n=v.getUint16(26,true),e=v.getUint16(28,true);return new Uint8Array(buf,30+n+e,sz)}
 function mpLoad(){if(MP.loading)return MP.loading;const t0=performance.now();
  MP.loading=(async()=>{const vis=await import(MPA.b);const buf=unzipStored(await (await fetch(MPA.m)).arrayBuffer());
-  MP.lm=await vis.FaceLandmarker.createFromOptions({wasmLoaderPath:MPA.l,wasmBinaryPath:MPA.w},{canvas:document.createElement("canvas"),baseOptions:{modelAssetBuffer:buf,delegate:"CPU"},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true});
+  MP.lm=await vis.FaceLandmarker.createFromOptions({wasmLoaderPath:MPA.l,wasmBinaryPath:MPA.w},{...(MP.alt?{}:{canvas:document.createElement("canvas")}),baseOptions:{modelAssetBuffer:buf,delegate:"CPU"},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true});
   MP.ms=Math.round(performance.now()-t0);return MP.lm})();
  MP.loading.catch(()=>{MP.loading=null});return MP.loading}
 const mpMsg=t=>{const e=$("#mpmsg");if(e)e.textContent=t};
@@ -1052,10 +1059,11 @@ function mpSet(v){["open","round","closed"].forEach(k=>{const e=document.getElem
 function mpTarget(p){["open","round","closed"].forEach(k=>{const e=document.getElementById("mpt-"+k);if(!e)return;if(!p){e.style.display="none";return}
  const t={open:clamp01(p.o/34),round:clamp01(p.r),closed:p.p>.5||p.o<3?1:0}[k];e.style.display="block";e.style.left=`calc(${Math.round(t*100)}% - 2px)`})}
 function mpLoop(video){if(!MP.on)return;requestAnimationFrame(()=>mpLoop(video));const now=performance.now();if(now-MP.last<70||video.readyState<2||video.paused)return;MP.last=now;
- let r;try{r=MP.lm.detectForVideo(video,now)}catch(e){MP.on=false;const g=$("#mpgo");if(g)g.textContent=T("Misura la mia bocca","מדידת הפה שלי");mpMsg(T("Su questo dispositivo la misura non funziona.","המדידה לא עובדת במכשיר הזה."));devProbe("track",{ok:false,stage:"detect",err:String(e&&e.message||e).slice(0,80),loadMs:MP.ms});return}
+ let r;try{r=MP.lm.detectForVideo(video,now)}catch(e){MP.on=false;if(!MP.alt){MP.alt=true;try{MP.lm.close()}catch(x){}MP.lm=null;MP.loading=null;mpMsg(T("Riprovo in un altro modo…","מנסה בדרך אחרת…"));mpStart(video);return}const g=$("#mpgo");if(g)g.textContent=T("Misura la mia bocca","מדידת הפה שלי");mpMsg(T("Su questo dispositivo la misura non funziona.","המדידה לא עובדת במכשיר הזה."));devProbe("track",{ok:false,stage:"detect",err:String(e&&e.message||e).slice(0,80),loadMs:MP.ms});return}
  const v=mouthShape(r);mpSet(v);mpMsg(v?"":T("Non vedo il viso: metti la bocca dentro l'ovale.","הפנים לא מזוהות: שימו את הפה בתוך האליפסה."));
  if(v&&!MP.seen){MP.seen=1;devProbe("track",{ok:true,face:true,loadMs:MP.ms})}}
 async function mpStart(video){const box=$("#mpm");if(!box)return;box.classList.remove("hidden");if(MP.on){MP.on=false;mpSet(null);$("#mpgo").textContent=T("Misura la mia bocca","מדידת הפה שלי");return}
+ if(!glOK()){mpMsg(T("La misura ha bisogno della grafica accelerata (WebGL), che in questo browser è spenta. Lo specchio funziona lo stesso.","המדידה צריכה גרפיקה מואצת (WebGL), והיא כבויה בדפדפן הזה. המראה עצמה עובדת."));devProbe("track",{ok:false,stage:"webgl"});return}
  mpMsg(T("Preparo lo strumento di misura (circa 19 MB, solo la prima volta)…","מכין את כלי המדידה (בערך 19MB, רק בפעם הראשונה)…"));
  try{await mpLoad()}catch(e){mpMsg(T("Lo strumento di misura non si carica su questo dispositivo.","כלי המדידה לא נטען במכשיר הזה."));devProbe("track",{ok:false,stage:"load",err:String(e&&e.message||e).slice(0,80)});return}
  MP.on=true;MP.seen=0;mpMsg("");$("#mpgo").textContent=T("Ferma la misura","עצירת המדידה");mpLoop(video)}
